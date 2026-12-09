@@ -27,6 +27,9 @@ endif
 
 call plug#begin('~/.vim/bundle')
 
+" Vim ships matchit (% between if/else/endif, HTML tags, ...) as an optional package
+packadd! matchit
+
 " 移动光标到插件名上, 使用'#'快速跳转到每个插件的配置处
 
 " syntastic
@@ -48,8 +51,8 @@ endif
 Plug 'Valloric/YouCompleteMe'
 " 自动补全单引号，双引号等
 Plug 'Raimondi/delimitMate'
-" 自动补全html/xml标签
-Plug 'docunext/closetag.vim', { 'for': ['html', 'xml'] }
+" 自动补全html/xml标签 (输入 > 时自动补全闭合标签)
+Plug 'alvan/vim-closetag'
 
 " quick edit
 " 快速注释
@@ -75,7 +78,6 @@ Plug 'Lokaltog/vim-easymotion'
 " quickscope
 Plug 'unblevable/quick-scope'
 
-Plug 'vim-scripts/matchit.zip'
 " signature
 " 显示marks - 方便自己进行标记和跳转
 " m[a-zA-Z] add mark
@@ -89,9 +91,9 @@ Plug 'kshenoy/vim-signature'
 " expandregion
 " 选中区块
 Plug 'terryma/vim-expand-region'
-" 多光标选中编辑
-" multiplecursors
-Plug 'terryma/vim-multiple-cursors'
+" 多光标选中编辑 (vim-multiple-cursors is deprecated in favor of vim-visual-multi)
+" visualmulti
+Plug 'mg979/vim-visual-multi'
 
 " quick locate file or function
 " 文件搜索
@@ -134,9 +136,9 @@ Plug 'mbbill/undotree'
 " 状态栏增强展示
 Plug 'vim-airline/vim-airline'
 Plug 'vim-airline/vim-airline-themes'
-" rainbow_parentheses
+" rainbow
 " 括号显示增强
-Plug 'kien/rainbow_parentheses.vim'
+Plug 'luochen1990/rainbow'
 " 主题 solarized
 " solarized
 " Plug 'altercation/vim-colors-solarized'
@@ -152,8 +154,8 @@ Plug 'joshdick/onedark.vim'
 
 
 " nav
-" nerdtree nerdtreetabs
-Plug 'scrooloose/nerdtree' | Plug 'jistr/vim-nerdtree-tabs'
+" nerdtree
+Plug 'scrooloose/nerdtree'
 " ctrlspace
 Plug 'vim-ctrlspace/vim-ctrlspace'
 " tagbar
@@ -176,7 +178,7 @@ if count(g:bundle_groups, 'tmux')
 endif
 
 if count(g:bundle_groups, 'markdown')
-    Plug 'plasticboy/vim-markdown', {'for': 'md'}
+    Plug 'plasticboy/vim-markdown', {'for': 'markdown'}
     " https://github.com/suan/vim-instant-markdown
     " npm -g install instant-markdown-d
     " Plug 'suan/vim-instant-markdown'
@@ -195,10 +197,10 @@ endif
 
 if count(g:bundle_groups, 'python')
     " for python.vim syntax highlight
-    " pythonsyntax
-    Plug 'hdima/python-syntax', {'for': 'py'}
-    Plug 'hynek/vim-python-pep8-indent', {'for': 'py'}
-    Plug 'Glench/Vim-Jinja2-Syntax', {'for': 'py'}
+    " pythonsyntax (maintained fork of hdima/python-syntax)
+    Plug 'vim-python/python-syntax', {'for': 'python'}
+    Plug 'hynek/vim-python-pep8-indent', {'for': 'python'}
+    Plug 'Glench/Vim-Jinja2-Syntax'
 
     " isort  https://github.com/timothycrosley/isort#readme + https://github.com/fisadev/vim-isort#installation
     " pip install isort
@@ -287,7 +289,7 @@ if count(g:bundle_groups, 'beta')
 
     " Plug 'robbles/logstash.vim'
     " Plug 'ryanoasis/vim-devicons'
-    Plug 'ekalinin/dockerfile.vim'
+    " Dockerfile syntax/indent ship with Vim itself, no plugin needed
 
     " Plug 'ConradIrwin/vim-bracketed-paste'
     " Plug 'roxma/vim-paste-easy'
@@ -516,15 +518,20 @@ endif
 
 " delimitMate {{{
     " for python docstring ",优化输入
-    au FileType python let b:delimitMate_nesting_quotes = ['"']
-    au FileType php let delimitMate_matchpairs = "(:),[:],{:}"
+    autocmd kvim FileType python let b:delimitMate_nesting_quotes = ['"']
+    " no <:> pairing in php, and in html/xml closetag owns the > key
+    autocmd kvim FileType php,html,xhtml,xml let b:delimitMate_matchpairs = "(:),[:],{:}"
     " 关闭某些类型文件的自动补全
     "au FileType mail let b:delimitMate_autoclose = 0
 " }}}
 
 
 " closetag {{{
-    let g:closetag_html_style=1
+    " typing > after <tag auto-inserts </tag>; xml/xhtml self-close void tags like <br/>
+    let g:closetag_filenames = '*.html,*.xhtml,*.xml'
+    let g:closetag_filetypes = 'html,xhtml,xml'
+    let g:closetag_xhtml_filenames = '*.xhtml,*.xml'
+    let g:closetag_xhtml_filetypes = 'xhtml,xml'
 " }}}
 
 " ################### 快速编码 ###################
@@ -593,13 +600,16 @@ endif
 
 " }}}
 
-" multiplecursors {{{
-    let g:multi_cursor_use_default_mapping=0
-    " Default mapping
-    let g:multi_cursor_next_key='<C-m>'
-    let g:multi_cursor_prev_key='<C-p>'
-    let g:multi_cursor_skip_key='<C-x>'
-    let g:multi_cursor_quit_key='<Esc>'
+" visualmulti {{{
+    " Keep the old vim-multiple-cursors keys:
+    "   <C-m> select word under cursor / add next match, <C-p> drop current, <C-x> skip, <Esc> quit
+    " Default permanent mappings are off: they start with \\ and would delay the \ (CtrlSF) mapping.
+    let g:VM_default_mappings = 0
+    let g:VM_maps = {}
+    let g:VM_maps['Find Under']         = '<C-m>'
+    let g:VM_maps['Find Subword Under'] = '<C-m>'
+    let g:VM_maps['Remove Region']      = '<C-p>'
+    let g:VM_maps['Skip Region']        = '<C-x>'
 " }}}
 
 " ################### 功能相关 ###################
@@ -716,33 +726,13 @@ endif
 
 
 
-" rainbow_parentheses {{{
-    " 不加入这行, 防止黑色括号出现, 很难识别
-    " \ ['black',       'SeaGreen3'],
-    let g:rbpt_colorpairs = [
-        \ ['brown',       'RoyalBlue3'],
-        \ ['Darkblue',    'SeaGreen3'],
-        \ ['darkgray',    'DarkOrchid3'],
-        \ ['darkgreen',   'firebrick3'],
-        \ ['darkcyan',    'RoyalBlue3'],
-        \ ['darkred',     'SeaGreen3'],
-        \ ['darkmagenta', 'DarkOrchid3'],
-        \ ['brown',       'firebrick3'],
-        \ ['gray',        'RoyalBlue3'],
-        \ ['darkmagenta', 'DarkOrchid3'],
-        \ ['Darkblue',    'firebrick3'],
-        \ ['darkgreen',   'RoyalBlue3'],
-        \ ['darkcyan',    'SeaGreen3'],
-        \ ['darkred',     'DarkOrchid3'],
-        \ ['red',         'firebrick3'],
-        \ ]
-
-    let g:rbpt_max = 16
-    let g:rbpt_loadcmd_toggle = 0
-    au VimEnter * RainbowParenthesesToggle
-    au Syntax * RainbowParenthesesLoadRound
-    au Syntax * RainbowParenthesesLoadSquare
-    au Syntax * RainbowParenthesesLoadBraces
+" rainbow {{{
+    " 不加入 black, 防止黑色括号出现, 很难识别
+    let g:rainbow_active = 1
+    let g:rainbow_conf = {
+        \ 'ctermfgs': ['brown', 'Darkblue', 'darkgray', 'darkgreen', 'darkcyan', 'darkred', 'darkmagenta', 'gray', 'red'],
+        \ 'guifgs':   ['RoyalBlue3', 'SeaGreen3', 'DarkOrchid3', 'firebrick3'],
+        \ }
 " }}}
 
 
@@ -763,28 +753,30 @@ endif
 
 " ################### 快速导航 ###################
 
-" nerdtree nerdtreetabs {{{
-    " map <leader>n :NERDTreeToggle<CR>
+" nerdtree {{{
     let NERDTreeHighlightCursorline=1
     let NERDTreeIgnore=[ '\.pyc$', '\.pyo$', '\.obj$', '\.o$', '\.so$', '\.egg$', '^\.git$', '^\.svn$', '^\.hg$' ]
-    "close vim if the only window left open is a NERDTree
-    autocmd bufenter * if (winnr("$") == 1 && exists("b:NERDTreeType") && b:NERDTreeType == "primary") | q | end
+    " Close the tab (or Vim) when NERDTree is the only window left in it.
+    " Vim 9 forbids :quit inside this autocmd, hence the feedkeys() form from NERDTree's README.
+    autocmd kvim BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | call feedkeys(":quit\<CR>:\<BS>") | endif
     " s/v 分屏打开文件
     let g:NERDTreeMapOpenSplit = 's'
     let g:NERDTreeMapOpenVSplit = 'v'
     " fix Nerdtree ^G before folder and file names OSX terminal vim
     let g:NERDTreeNodeDelimiter = "\u00a0"
 
-
-    " nerdtreetabs
-    map <Leader>n <plug>NERDTreeTabsToggle<CR>
-    " 关闭同步
-    " let g:nerdtree_tabs_synchronize_view=0
-    " let g:nerdtree_tabs_synchronize_focus=0
-    " 是否自动开启nerdtree
-    " thank to @ListenerRi, see https://github.com/wklken/k-vim/issues/165
-    let g:nerdtree_tabs_open_on_console_startup=0
-    let g:nerdtree_tabs_open_on_gui_startup=0
+    " ,n toggles the tree; new tabs reuse (mirror) the existing tree, like vim-nerdtree-tabs did
+    function! s:NERDTreeToggleShared() abort
+        if g:NERDTree.ExistsForTab()
+            NERDTreeToggle
+            return
+        endif
+        silent NERDTreeMirror
+        if !g:NERDTree.ExistsForTab()
+            NERDTree
+        endif
+    endfunction
+    nnoremap <silent> <Leader>n :call <SID>NERDTreeToggleShared()<CR>
 " }}}
 
 
