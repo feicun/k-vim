@@ -689,7 +689,12 @@ endif
 " undotree {{{
     noremap <leader>h :UndotreeToggle<CR>
     if has("persistent_undo")
-        set undodir=~/.undodir/
+        " Vim silently skips writing undo files if 'undodir' does not exist
+        let s:undodir = expand('~/.undodir')
+        if !isdirectory(s:undodir)
+            call mkdir(s:undodir, 'p', 0700)
+        endif
+        let &undodir = s:undodir
         set undofile
     endif
 " }}}

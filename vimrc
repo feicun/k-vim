@@ -121,6 +121,8 @@ set novisualbell
 set noerrorbells
 set t_vb=
 set tm=500
+" Key codes (e.g. <Esc>) time out fast, so leaving insert mode has no delay
+set ttimeout ttimeoutlen=50
 
 " Remember info about open buffers on close
 set viminfo^=%
@@ -373,14 +375,8 @@ set pastetoggle=<F5>            "    when in insert mode, press <F5> to go to
 au InsertLeave * set nopaste
 
 " F5 set paste问题已解决, 粘贴代码前不需要按F5了
-" F5 粘贴模式paste_mode开关,用于有格式的代码粘贴
-" Automatically set paste mode in Vim when pasting in insert mode
-function! XTermPasteBegin()
-  set pastetoggle=<Esc>[201~
-  set paste
-  return ""
-endfunction
-inoremap <special> <expr> <Esc>[200~ XTermPasteBegin()
+" Vim 8+ handles bracketed paste natively (see :h xterm-bracketed-paste), so the
+" old <Esc>[200~ insert mapping is gone; it made <Esc> wait for 'timeoutlen'.
 
 
 
