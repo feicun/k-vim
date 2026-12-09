@@ -1,6 +1,6 @@
 # k-vim key reference
 
-Every key and common command available in this k-vim setup. It was generated from the live mappings (`:verbose map`) of commit `af63d96` (vim-go v1.29, Vim 9.2).
+Every key and common command available in this k-vim setup. It was generated from the live mappings (`:verbose map`) with Vim 9.2. Plugins aren't pinned: `:PlugUpdate` moves each one to its latest master.
 
 - **Leader is `,`.** `,w` means comma then `w`. `,,` is the EasyMotion prefix.
 - **Modes:** *n* normal, *v* visual, *i* insert, *o* operator-pending (after `d`, `c`, `y`…), *c* command line.
@@ -370,7 +370,7 @@ The results can be edited in place: `:w` writes the changes back to the real fil
 
 ## 9. Language-specific keys
 
-### Go (vim-go v1.29)
+### Go (vim-go)
 
 | Key | Mode | Action |
 |---|---|---|
