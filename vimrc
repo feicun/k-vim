@@ -28,6 +28,11 @@
 let mapleader = ','
 let g:mapleader = ','
 
+" All autocmds live in this group so re-sourcing vimrc does not register duplicates
+augroup kvim
+  autocmd!
+augroup END
+
 " 开启语法高亮
 syntax on
 
@@ -231,11 +236,11 @@ set nrformats=
 
 " 相对行号: 行号变成相对，可以用 nj/nk 进行跳转
 set relativenumber number
-au FocusLost * :set norelativenumber number
-au FocusGained * :set relativenumber
+autocmd kvim FocusLost * :set norelativenumber number
+autocmd kvim FocusGained * :set relativenumber
 " 插入模式下用绝对行号, 普通模式下用相对
-autocmd InsertEnter * :set norelativenumber number
-autocmd InsertLeave * :set relativenumber
+autocmd kvim InsertEnter * :set norelativenumber number
+autocmd kvim InsertLeave * :set relativenumber
 function! NumberToggle()
   if(&relativenumber == 1)
     set norelativenumber number
@@ -280,9 +285,9 @@ set formatoptions+=B
 " others 其它设置
 "==========================================
 " vimrc文件修改之后自动加载, windows
-autocmd! bufwritepost _vimrc source %
+autocmd kvim BufWritePost _vimrc source %
 " vimrc文件修改之后自动加载, linux
-autocmd! bufwritepost .vimrc source %
+autocmd kvim BufWritePost .vimrc source %
 
 " 自动补全配置
 " 让Vim的补全菜单行为与一般IDE一致(参考VimTip1228)
@@ -294,20 +299,20 @@ set wildmenu
 set wildignore=*.o,*~,*.pyc,*.class
 
 " 离开插入模式后自动关闭预览窗口
-autocmd InsertLeave * if pumvisible() == 0|pclose|endif
+autocmd kvim InsertLeave * if pumvisible() == 0|pclose|endif
 
 " 回车即选中当前项
 inoremap <expr> <CR>       pumvisible() ? "\<C-y>" : "\<CR>"
 
 " In the quickfix window, <CR> is used to jump to the error under the
 " cursor, so undefine the mapping there.
-autocmd BufReadPost quickfix nnoremap <buffer> <CR> <CR>
+autocmd kvim BufReadPost quickfix nnoremap <buffer> <CR> <CR>
 " quickfix window  s/v to open in split window,  ,gd/,jd => quickfix window => open it
-autocmd BufReadPost quickfix nnoremap <buffer> v <C-w><Enter><C-w>L
-autocmd BufReadPost quickfix nnoremap <buffer> s <C-w><Enter><C-w>K
+autocmd kvim BufReadPost quickfix nnoremap <buffer> v <C-w><Enter><C-w>L
+autocmd kvim BufReadPost quickfix nnoremap <buffer> s <C-w><Enter><C-w>K
 
 " command-line window
-autocmd CmdwinEnter * nnoremap <buffer> <CR> <CR>
+autocmd kvim CmdwinEnter * nnoremap <buffer> <CR> <CR>
 
 
 " 上下左右键的行为 会显示其他信息
@@ -318,7 +323,7 @@ inoremap <expr> <PageUp>   pumvisible() ? "\<PageUp>\<C-p>\<C-n>" : "\<PageUp>"
 
 " 打开自动定位到最后编辑的位置, 需要确认 .viminfo 当前用户可写
 if has("autocmd")
-  au BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif
+  autocmd kvim BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif
 endif
 
 "==========================================
@@ -372,7 +377,7 @@ set pastetoggle=<F5>            "    when in insert mode, press <F5> to go to
                                 "    that won't be autoindented
 
 " disbale paste mode when leaving insert mode
-au InsertLeave * set nopaste
+autocmd kvim InsertLeave * set nopaste
 
 " F5 set paste问题已解决, 粘贴代码前不需要按F5了
 " Vim 8+ handles bracketed paste natively (see :h xterm-bracketed-paste), so the
@@ -442,7 +447,7 @@ nnoremap # *
 nnoremap * #
 
 " for # indent, python文件中输入新行时#号注释不切回行首
-autocmd BufNewFile,BufRead *.py inoremap # X<c-h>#
+autocmd kvim FileType python inoremap <buffer> # X<c-h>#
 
 
 " tab/buffer相关
@@ -491,7 +496,7 @@ let g:last_active_tab = 1
 " nnoremap <silent> <c-o> :execute 'tabnext ' . g:last_active_tab<cr>
 " vnoremap <silent> <c-o> :execute 'tabnext ' . g:last_active_tab<cr>
 nnoremap <silent> <leader>tt :execute 'tabnext ' . g:last_active_tab<cr>
-autocmd TabLeave * let g:last_active_tab = tabpagenr()
+autocmd kvim TabLeave * let g:last_active_tab = tabpagenr()
 
 " 新建tab  Ctrl+t
 nnoremap <C-t>     :tabnew<CR>
@@ -566,14 +571,14 @@ nnoremap <leader>sv :source $MYVIMRC<CR>
 "==========================================
 
 " 具体编辑文件类型的一般设置，比如不要 tab 等
-autocmd FileType python set tabstop=4 shiftwidth=4 expandtab ai
-autocmd FileType ruby,javascript,html,css,xml set tabstop=2 shiftwidth=2 softtabstop=2 expandtab ai
-autocmd BufRead,BufNewFile *.md,*.mkd,*.markdown set filetype=markdown.mkd
-autocmd BufRead,BufNewFile *.part set filetype=html
-autocmd BufRead,BufNewFile *.vue setlocal filetype=vue.html.javascript tabstop=2 shiftwidth=2 softtabstop=2 expandtab ai
+autocmd kvim FileType python setlocal tabstop=4 shiftwidth=4 expandtab ai
+autocmd kvim FileType ruby,javascript,html,css,xml setlocal tabstop=2 shiftwidth=2 softtabstop=2 expandtab ai
+autocmd kvim BufRead,BufNewFile *.md,*.mkd,*.markdown set filetype=markdown.mkd
+autocmd kvim BufRead,BufNewFile *.part set filetype=html
+autocmd kvim BufRead,BufNewFile *.vue setlocal filetype=vue.html.javascript tabstop=2 shiftwidth=2 softtabstop=2 expandtab ai
 
 " disable showmatch when use > in php
-au BufWinEnter *.php set mps-=<:>
+autocmd kvim BufWinEnter *.php setlocal mps-=<:>
 
 
 
@@ -584,11 +589,12 @@ fun! <SID>StripTrailingWhitespaces()
     %s/\s\+$//e
     call cursor(l, c)
 endfun
-autocmd FileType c,cpp,java,go,php,javascript,puppet,python,rust,twig,xml,yml,perl autocmd BufWritePre <buffer> :call <SID>StripTrailingWhitespaces()
+let s:strip_whitespace_filetypes = ['c', 'cpp', 'java', 'go', 'php', 'javascript', 'puppet', 'python', 'rust', 'twig', 'xml', 'yml', 'perl']
+autocmd kvim BufWritePre * if index(s:strip_whitespace_filetypes, &filetype) >= 0 | call <SID>StripTrailingWhitespaces() | endif
 
 
 " 定义函数AutoSetFileHead，自动插入文件头
-autocmd BufNewFile *.sh,*.py exec ":call AutoSetFileHead()"
+autocmd kvim BufNewFile *.sh,*.py exec ":call AutoSetFileHead()"
 function! AutoSetFileHead()
     "如果文件类型为.sh文件
     if &filetype == 'sh'
@@ -609,13 +615,19 @@ endfunc
 
 
 " 设置可以高亮的关键字
-if has("autocmd")
-  " Highlight TODO, FIXME, NOTE, etc.
-  if v:version > 701
-    autocmd Syntax * call matchadd('Todo',  '\W\zs\(TODO\|FIXME\|CHANGED\|DONE\|XXX\|BUG\|HACK\)')
-    autocmd Syntax * call matchadd('Debug', '\W\zs\(NOTE\|INFO\|IDEA\|NOTICE\)')
-  endif
-endif
+" Highlight TODO, FIXME, NOTE, etc.
+" matchadd() is window-local, so replace this window's previous matches
+" instead of adding new ones on every Syntax event.
+function! s:HighlightKeywords() abort
+  for l:id in get(w:, 'kvim_keyword_matches', [])
+    silent! call matchdelete(l:id)
+  endfor
+  let w:kvim_keyword_matches = [
+        \ matchadd('Todo',  '\W\zs\(TODO\|FIXME\|CHANGED\|DONE\|XXX\|BUG\|HACK\)'),
+        \ matchadd('Debug', '\W\zs\(NOTE\|INFO\|IDEA\|NOTICE\)'),
+        \ ]
+endfunction
+autocmd kvim Syntax * call <SID>HighlightKeywords()
 
 "==========================================
 " TEMP 设置, 尚未确定要不要
