@@ -189,7 +189,7 @@ if count(g:bundle_groups, 'golang')
     " 1. vim a.go
     " 2. :GoInstallBinaries
     " vimgo  https://github.com/fatih/vim-go
-    Plug 'fatih/vim-go', {'for': 'go', 'tag': 'v1.23'}
+    Plug 'fatih/vim-go', {'for': 'go', 'tag': 'v1.28'}
 endif
 
 
@@ -470,9 +470,9 @@ endif
         \ 'tagbar' : 1,
         \ 'gitcommit' : 1,
         \}
-    let g:ycm_filetype_specific_completion_to_disable = {
-        \ 'go' : 1,
-        \}
+    " let g:ycm_filetype_specific_completion_to_disable = {
+        " \ 'go' : 1,
+        " \}
 " }}}
 
 
@@ -866,31 +866,33 @@ endif
 
 " vimgo {{{
     let g:go_highlight_functions = 1
-    " let g:go_highlight_function_parameters = 1
     let g:go_highlight_functions_calls = 1
     let g:go_highlight_types = 1
     let g:go_highlight_fields = 1
     let g:go_highlight_format_strings = 1
-    let g:go_highlight_structs = 1
     " let g:go_highlight_operators = 1
-    " let g:go_highlight_build_constraints = 1
-    let g:go_highlight_extra_types = 1
+    " let g:go_highlight_structs = 1
+    " let g:go_highlight_extra_types = 1
+    let g:go_highlight_build_constraints = 1
 
     let g:go_fmt_fail_silently = 1
-    " format with goimports instead of gofmt
-    let g:go_fmt_command = "goimports"
     " let g:syntastic_go_checkers = ['golint', 'govet', 'errcheck']
     let g:syntastic_go_checkers = ['golint', 'errcheck']
     let g:syntastic_mode_map = { 'mode': 'active', 'passive_filetypes': ['go', 'java'] }
 
+    " include suggestions from unimported packages
+    let g:go_gopls_complete_unimported = 1
+
+    let g:go_metalinter_enabled = ['vet', 'golint', 'errcheck', 'deadcode']
+
     " use gopls for :GoDef
-    let g:go_def_mode='gopls'
+    " let g:go_def_mode='gopls'
     " use gopls for :GoInfo
-    let g:go_info_mode='gopls'
+    " let g:go_info_mode='gopls'
     " Automatically get signature/type info for object under cursor
     " let g:go_auto_type_info = 1
     " Automatically display autocomplete options when type .
-    au filetype go inoremap <buffer> . .<C-x><C-o>
+    " au filetype go inoremap <buffer> . .<C-x><C-o>
 " }}}
 
 " markdown {{{

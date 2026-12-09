@@ -678,11 +678,18 @@ highlight clear SpellLocal
 highlight SpellLocal term=underline cterm=underline
 
 " 解决高亮卡顿
-set nocursorcolumn
-syntax sync minlines=256
-set re=1
+" set nocursorcolumn
+" syntax sync minlines=256
+" set re=1
 
 " 解决高亮卡顿2
-" set re=1
-" set ttyfast
-" set lazyredraw
+set re=1
+set ttyfast
+set lazyredraw
+
+set mmp=5000
+set redrawtime=10000
+
+" Having longer updatetime (default is 4000 ms = 4 s) leads to noticeable
+" delays and poor user experience.
+set updatetime=300
