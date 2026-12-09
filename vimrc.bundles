@@ -189,7 +189,7 @@ if count(g:bundle_groups, 'golang')
     " 1. vim a.go
     " 2. :GoInstallBinaries
     " vimgo  https://github.com/fatih/vim-go
-    Plug 'fatih/vim-go', {'for': 'go', 'tag': 'v1.28'}
+    Plug 'fatih/vim-go', {'for': 'go', 'tag': 'v1.29'}
 endif
 
 
@@ -473,6 +473,13 @@ endif
     " let g:ycm_filetype_specific_completion_to_disable = {
         " \ 'go' : 1,
         " \}
+
+    " Use the same gopls binary as vim-go in shared-daemon mode (vim-go already
+    " defaults to -remote=auto), so one gopls serves both instead of two.
+    if executable('gopls')
+        let g:ycm_gopls_binary_path = exepath('gopls')
+        let g:ycm_gopls_args = ['-remote=auto']
+    endif
 " }}}
 
 
@@ -876,14 +883,12 @@ endif
     let g:go_highlight_build_constraints = 1
 
     let g:go_fmt_fail_silently = 1
-    " let g:syntastic_go_checkers = ['golint', 'govet', 'errcheck']
-    let g:syntastic_go_checkers = ['golint', 'errcheck']
-    let g:syntastic_mode_map = { 'mode': 'active', 'passive_filetypes': ['go', 'java'] }
 
     " include suggestions from unimported packages
     let g:go_gopls_complete_unimported = 1
 
-    let g:go_metalinter_enabled = ['vet', 'golint', 'errcheck', 'deadcode']
+    " golint and deadcode were removed from golangci-lint; revive/unused replace them
+    let g:go_metalinter_enabled = ['vet', 'revive', 'errcheck', 'staticcheck', 'unused']
 
     " use gopls for :GoDef
     " let g:go_def_mode='gopls'
