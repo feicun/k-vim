@@ -663,6 +663,11 @@ endif
 " theme主题
 set background=dark
 set t_Co=256
+" 24-bit color only when the terminal advertises it (iTerm2, VS Code, ...);
+" skipped inside tmux, which needs its own Tc/RGB override first
+if has('termguicolors') && empty($TMUX) && ($COLORTERM ==# 'truecolor' || $COLORTERM ==# '24bit')
+    set termguicolors
+endif
 
 " colorscheme solarized
 " colorscheme molokai
@@ -691,9 +696,8 @@ highlight SpellLocal term=underline cterm=underline
 " set re=1
 
 " 解决高亮卡顿2
+" ttyfast is on by default and lazyredraw is already set above
 set re=1
-set ttyfast
-set lazyredraw
 
 set mmp=5000
 set redrawtime=10000
